@@ -517,6 +517,18 @@ function toFullUrl(url: string, parts: string[], ref: string, absPath: string, r
 const MAX_REF_SEGMENTS = 5;
 
 /**
+ * Decode a percent-encoded URL path segment. A malformed escape is left as is,
+ * so the lookup reports the path instead of throwing.
+ */
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
  * Split the segments after /blob/ or /tree/ into a ref and a file path.
  *
  * Branch names can contain slashes (e.g. release/1.0), so a URL like
@@ -657,7 +669,9 @@ async function checkSameOrg(link: LinkInfo, octokit: Octokit, config: Config): P
     // If URL has a file/directory path (/blob/<ref>/<path> or /tree/<ref>/<path>), check it
     // parts: [owner, repo, 'blob'|'tree', ...refAndPathParts]; the ref can contain slashes
     if (parts.length > 4 && (parts[2] === 'blob' || parts[2] === 'tree')) {
-      const [first, ...longer] = refPathCandidates(parts.slice(3));
+      // URL path segments are percent-encoded (e.g. %20 for a space), but the
+      // contents API expects the real file path.
+      const [first, ...longer] = refPathCandidates(parts.slice(3).map(decodeSegment));
       // The split that the result describes: the slash-free split, until a
       // longer split is known to have a ref that exists.
       let { ref, filePath } = first;

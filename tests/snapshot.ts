@@ -369,7 +369,7 @@ async function withoutDebugOutput(fn: () => Promise<void>): Promise<void> {
 async function runSameOrgApiTest(repoRoot: string): Promise<void> {
   // The paths on each ref of the stub repos; '' is the root directory.
   const refs: Record<string, Record<string, 'file' | 'dir'>> = {
-    'main': { '': 'dir', 'docs': 'dir', 'docs/guide.md': 'file', 'docs/new.md': 'file' },
+    'main': { '': 'dir', 'docs': 'dir', 'docs/guide.md': 'file', 'docs/new.md': 'file', 'my docs': 'dir', 'my docs/a guide.md': 'file' },
     'release/1.0': { '': 'dir', 'docs': 'dir', 'docs/guide.md': 'file' },
     '2016/CloudConf2016': { '': 'dir', 'soa.pptx': 'file' },
     'v2/rc': { '': 'dir', 'README.md': 'file' },
@@ -391,6 +391,9 @@ async function runSameOrgApiTest(repoRoot: string): Promise<void> {
     { label: 'error on a guessed split', path: '/blob/master/docs/guide.md', fail: { 'content master/docs|guide.md': 500 } },
     { label: 'ref lookup fails, file on default branch', path: '/blob/master/docs/guide.md', fail: { 'refs heads/master/': 500 } },
     { label: 'ref lookup fails, file missing', path: '/blob/feature/x/docs/guide.md', fail: { 'refs heads/feature/': 500 } },
+    { label: 'percent-encoded path', path: '/blob/main/my%20docs/a%20guide.md' },
+    { label: 'percent-encoded path, missing file', path: '/blob/main/my%20docs/missing%20guide.md' },
+    { label: 'percent-encoded path, blob on a directory', path: '/blob/main/my%20docs' },
     { label: 'branch root', path: '/tree/release/1.0' },
     { label: 'branch root as blob', path: '/blob/release/1.0' },
     { label: 'self-repo slash ref', path: '/blob/release/1.0/README.md', self: true },
